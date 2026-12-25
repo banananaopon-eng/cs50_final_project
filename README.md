@@ -1,5 +1,5 @@
 # CS50 Geo Guess
-#### Video Demo: <YOUR_YOUTUBE_VIDEO_URL>
+#### Video Demo: [<YOUTUBE_VIDEO_URL>](https://www.youtube.com/watch?v=XWewLqnYKN8)
 #### Description:
 
 **CS50 Geo Guess** is a lightweight, full-stack web application inspired by GeoGuessr, built as my final project for Harvard's CS50x (2026). The game challenges players to identify real-world locations from photographs: each round displays a photo above an interactive world map, lets the player toggle between satellite imagery and a street map, place a pin where they think the photo was taken, and submit their guess to receive a distance-based score and visual comparison map.
