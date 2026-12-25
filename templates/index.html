@@ -1,0 +1,130 @@
+{% extends "layout.html" %}
+
+{% block title %}Choose a Location{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block body %}
+<section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+  <div class="border-b border-black/5 px-4 py-4 sm:px-5">
+    <p class="text-xs font-semibold tracking-wider text-sea">STEP 1</p>
+    <h2 class="mt-1 text-xl font-semibold sm:text-2xl">Where is this place?</h2>
+    <p class="mt-1 text-sm leading-relaxed text-slate-600">Look at the photo and tap the map to place a pin where you think it is.</p>
+  </div>
+
+  <!-- Photo display area (above the map) -->
+  <div class="border-b border-black/5 bg-slate-50 p-3 sm:p-4">
+    <div class="overflow-hidden rounded-xl bg-white ring-1 ring-black/5">
+      <img
+        src="{{ url_for('static', filename=image_path or 'images/001.jpg') }}"
+        alt="Challenge photo"
+        class="mx-auto max-h-72 w-full object-contain sm:max-h-96"
+      />
+    </div>
+  </div>
+
+  <!-- Satellite / Street map toggle -->
+  <div class="flex items-center gap-2 border-b border-black/5 px-4 py-2.5 sm:px-5">
+    <button
+      type="button"
+      id="btn-satellite"
+      class="rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-white transition"
+    >Satellite</button>
+    <button
+      type="button"
+      id="btn-street"
+      class="rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+    >Street Map</button>
+  </div>
+
+  <div id="map" class="map"></div>
+
+  <form action="{{ url_for('guess') }}" method="post" class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+    <p id="coords" class="font-mono text-sm text-slate-500">No pin set</p>
+    <input type="hidden" name="location_id" value="{{ location_id }}" />
+    <input type="hidden" name="lat" id="lat" />
+    <input type="hidden" name="lng" id="lng" />
+    <button id="submit-btn" type="submit" disabled class="w-full rounded-full bg-amber px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 sm:w-auto">Submit Guess</button>
+  </form>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const bounds = L.latLngBounds(
+    L.latLng(-85, -180),
+    L.latLng(85, 180)
+  );
+
+  const satelliteLayer = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 18,
+      noWrap: true,
+      bounds: bounds,
+      attribution: "Tiles &copy; Esri"
+    }
+  );
+
+  const streetLayer = L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      noWrap: true,
+      bounds: bounds,
+      attribution: "&copy; OpenStreetMap contributors"
+    }
+  );
+
+  const map = L.map("map", {
+    maxBounds: bounds,
+    maxBoundsViscosity: 1.0,
+    minZoom: 2,
+    worldCopyJump: false,
+    layers: [satelliteLayer]
+  }).setView([20, 0], 2);
+
+  const btnSatellite = document.getElementById("btn-satellite");
+  const btnStreet = document.getElementById("btn-street");
+
+  const activeClasses = ["bg-ink", "text-white"];
+  const inactiveClasses = ["bg-slate-100", "text-slate-700", "hover:bg-slate-200"];
+
+  btnSatellite.addEventListener("click", () => {
+    if (!map.hasLayer(satelliteLayer)) {
+      map.removeLayer(streetLayer);
+      map.addLayer(satelliteLayer);
+      btnSatellite.classList.add(...activeClasses);
+      btnSatellite.classList.remove(...inactiveClasses);
+      btnStreet.classList.remove(...activeClasses);
+      btnStreet.classList.add(...inactiveClasses);
+    }
+  });
+
+  btnStreet.addEventListener("click", () => {
+    if (!map.hasLayer(streetLayer)) {
+      map.removeLayer(satelliteLayer);
+      map.addLayer(streetLayer);
+      btnStreet.classList.add(...activeClasses);
+      btnStreet.classList.remove(...inactiveClasses);
+      btnSatellite.classList.remove(...activeClasses);
+      btnSatellite.classList.add(...inactiveClasses);
+    }
+  });
+
+  let marker = null;
+
+  map.on("click", (e) => {
+    const picked = e.latlng;
+    if (marker) marker.setLatLng(picked);
+    else marker = L.marker(picked).addTo(map);
+
+    document.getElementById("lat").value = picked.lat;
+    document.getElementById("lng").value = picked.lng;
+    document.getElementById("coords").textContent =
+      `lat ${picked.lat.toFixed(5)}   lng ${picked.lng.toFixed(5)}`;
+    document.getElementById("submit-btn").disabled = false;
+  });
+</script>
+{% endblock %}

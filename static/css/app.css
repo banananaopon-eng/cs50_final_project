@@ -1,0 +1,28 @@
+/* Leaflet の .leaflet-container よりあとで高さを指定する。
+   Tailwind の preflight はタイル画像を引き伸ばすので、画像だけ上書きする。 */
+.leaflet-container.map {
+  height: 16rem;
+  width: 100%;
+  background: #d7e0dc;
+  font-family: inherit;
+}
+
+.leaflet-container.map.map--result {
+  height: 14rem;
+}
+
+@media (min-width: 640px) {
+  .leaflet-container.map {
+    height: 22rem;
+  }
+
+  .leaflet-container.map.map--result {
+    height: 18rem;
+  }
+}
+
+.leaflet-container img,
+.leaflet-pane img {
+  max-width: none !important;
+  max-height: none !important;
+}
